@@ -133,6 +133,20 @@
             }
         }
 
+
+        /* 2.0.3: ses/titreşim ayarları ve mikro animasyonlar */
+        .view-enter { animation: viewIn .28s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes viewIn { from { opacity:0; transform:translateY(9px) scale(.995); } to { opacity:1; transform:translateY(0) scale(1); } }
+        .lobby-player, .qa-entry, .game-player-chip { animation: itemIn .24s ease-out both; }
+        @keyframes itemIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+        button { -webkit-tap-highlight-color: transparent; }
+        button:active { transform:scale(.985); transition:transform .08s ease; }
+        .settings-panel { animation: panelIn .2s ease-out both; }
+        @keyframes panelIn { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -150,6 +164,8 @@
                 </div>
             </div>
 
+            <button type="button" onclick="toggleSettings(true)" aria-label="Ses ve titreşim ayarları" class="mr-2 rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 transition hover:text-emerald-300"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i></button>
+
             <!-- Aktif Oda Bilgisi & Çıkış -->
             <div id="header-room-badge" class="hidden items-center gap-2">
                 <span id="header-room-code" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-emerald-400 tracking-wider"></span>
@@ -165,6 +181,23 @@
         
         <!-- Bildirim (Toast) Alanı -->
         <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-sm px-4 pointer-events-none"></div>
+        <div id="settings-modal" class="hidden fixed inset-0 z-[60] items-end sm:items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onclick="if(event.target===this)toggleSettings(false)">
+            <section class="w-full max-w-sm rounded-3xl border border-slate-700 bg-slate-900 p-5 shadow-2xl settings-panel">
+                <div class="mb-4 flex items-center justify-between">
+                    <div><p class="section-kicker">Kişisel tercihler</p><h3 class="mt-1 text-lg font-extrabold text-white">Oyun ayarları</h3></div>
+                    <button onclick="toggleSettings(false)" class="rounded-xl bg-slate-800 p-2 text-slate-300"><i data-lucide="x" class="h-4 w-4"></i></button>
+                </div>
+                <label class="flex items-center justify-between rounded-2xl border border-slate-700/70 bg-slate-950/50 p-4">
+                    <span><b class="block text-sm text-white">Ses efektleri</b><small class="text-xs text-slate-400">Dokunuş ve oyun bildirimleri</small></span>
+                    <input id="setting-sound" type="checkbox" class="h-5 w-5 accent-emerald-500" onchange="saveGamePreferences()">
+                </label>
+                <label class="mt-3 flex items-center justify-between rounded-2xl border border-slate-700/70 bg-slate-950/50 p-4">
+                    <span><b class="block text-sm text-white">Titreşim</b><small class="text-xs text-slate-400">Destekleyen cihazlarda hafif dokunsal geri bildirim</small></span>
+                    <input id="setting-vibration" type="checkbox" class="h-5 w-5 accent-emerald-500" onchange="saveGamePreferences()">
+                </label>
+                <p class="mt-3 text-[10px] leading-4 text-slate-500">Not: iPhone Safari titreşimi desteklemeyebilir. Ses, ilk kullanıcı etkileşiminden sonra etkinleşir.</p>
+            </section>
+        </div>
 
         <!-- Yükleniyor Ekranı -->
         <div id="view-loading" class="flex flex-col items-center justify-center py-20 text-center">
@@ -278,6 +311,13 @@
                 <div class="mb-3 flex items-center justify-between gap-3">
                     <div><p class="section-kicker">Oyun içeriği</p><h3 class="mt-1 text-base font-extrabold text-white">Mekan havuzu</h3></div>
                     <span id="lobby-location-count" class="rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-bold text-slate-300">8 Mekan</span>
+                </div>
+                <div id="lobby-category-box" class="hidden mb-3">
+                    <label for="lobby-category-select" class="mb-2 block text-[11px] font-bold text-slate-400">MEKAN KATEGORİSİ</label>
+                    <select id="lobby-category-select" onchange="changeLocationCategory(this.value)" class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-3 text-sm font-semibold text-white outline-none focus:border-emerald-500">
+                        <option>Karışık</option><option>Günlük Yaşam</option><option>Yeme-İçme</option><option>Seyahat</option><option>Eğlence</option><option>Meslekler</option><option>Doğa &amp; Spor</option><option>Türkiye</option>
+                    </select>
+                    <p class="mt-1.5 text-[10px] text-slate-500">Kategori seçildiğinde o kategoriye ait mekanlar yüklenir.</p>
                 </div>
                 <div id="host-add-location-box" class="hidden mb-3 flex gap-2">
                     <input type="text" id="input-new-location" maxlength="45" placeholder="Yeni mekan ekle..." class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-3 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500">
@@ -634,6 +674,18 @@
             "Ege Üniversitesi Hastanesi"
         ];
 
+
+        const LOCATION_CATEGORIES = {
+            "Karışık": ["Dikili Çandarlı", "Tekne", "Avcılar Caddebostan", "Hamam", "Plaj", "Uçak", "Uzay istasyonu", "Ege Üniversitesi Hastanesi"],
+            "Günlük Yaşam": ["Süpermarket", "Kuaför", "Eczane", "Postane", "Banka", "Kütüphane", "Otopark", "Apartman"],
+            "Yeme-İçme": ["Kebapçı", "Kahve dükkanı", "Pastane", "Balık restoranı", "Dönerci", "Pazar yeri", "Dondurmacı", "Piknik alanı"],
+            "Seyahat": ["Havalimanı", "Tren istasyonu", "Otogar", "Kruvaziyer gemisi", "Otel lobisi", "Kamp alanı", "Benzin istasyonu", "Metro"],
+            "Eğlence": ["Sinema", "Konser alanı", "Lunapark", "Stadyum", "Bowling salonu", "Müze", "Tiyatro", "Gece kulübü"],
+            "Meslekler": ["Hastane ameliyathanesi", "İtfaiye istasyonu", "Televizyon stüdyosu", "Okul sınıfı", "Polis merkezi", "İnşaat alanı", "Restoran mutfağı", "Mahkeme salonu"],
+            "Doğa & Spor": ["Dağ zirvesi", "Sahil", "Kayak merkezi", "Futbol sahası", "Yüzme havuzu", "Orman kampı", "Spor salonu", "Balıkçı barınağı"],
+            "Türkiye": ["Kapalıçarşı", "Anıtkabir", "Pamukkale", "Kapadokya", "Boğaziçi Köprüsü", "Efes Antik Kenti", "Safranbolu", "Nemrut Dağı"]
+        };
+
         const FORCED_WORDS_POOL = ["kırmızı", "gece", "gizli", "asla", "sıcak", "soğuk", "para", "sabah"];
 
         const SABOTAGE_DEFINITIONS = {
@@ -713,8 +765,68 @@
             return { uid: localId };
         }
 
+
+        // 2.0.3: Kullanıcı tercihlerine bağlı hafif ses ve titreşim geri bildirimi
+        let gameAudioContext = null;
+        function getGamePreferences() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('casus_game_preferences') || '{}');
+                return { sound: saved.sound !== false, vibration: saved.vibration !== false };
+            } catch (_) { return { sound: true, vibration: true }; }
+        }
+        function loadGamePreferences() {
+            const prefs = getGamePreferences();
+            const sound = document.getElementById('setting-sound');
+            const vibration = document.getElementById('setting-vibration');
+            if (sound) sound.checked = prefs.sound;
+            if (vibration) vibration.checked = prefs.vibration;
+        }
+        window.toggleSettings = function(open) {
+            const modal = document.getElementById('settings-modal');
+            if (!modal) return;
+            modal.classList.toggle('hidden', !open);
+            modal.classList.toggle('flex', !!open);
+            if (open) loadGamePreferences();
+        };
+        window.saveGamePreferences = function() {
+            const prefs = {
+                sound: document.getElementById('setting-sound').checked,
+                vibration: document.getElementById('setting-vibration').checked
+            };
+            localStorage.setItem('casus_game_preferences', JSON.stringify(prefs));
+            playGameFeedback('tap');
+        };
+        function playGameFeedback(kind = 'tap') {
+            const prefs = getGamePreferences();
+            if (prefs.vibration && navigator.vibrate) {
+                const patterns = { tap: 10, success: [18, 35, 24], alert: [35, 45, 35], vote: 22 };
+                try { navigator.vibrate(patterns[kind] || 10); } catch (_) {}
+            }
+            if (!prefs.sound) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!gameAudioContext) gameAudioContext = new AudioCtx();
+                if (gameAudioContext.state === 'suspended') gameAudioContext.resume();
+                const now = gameAudioContext.currentTime;
+                const notes = kind === 'success' ? [660, 880] : kind === 'alert' ? [220, 165] : kind === 'vote' ? [440] : [520];
+                notes.forEach((freq, index) => {
+                    const osc = gameAudioContext.createOscillator();
+                    const gain = gameAudioContext.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.085);
+                    gain.gain.setValueAtTime(0.0001, now + index * 0.085);
+                    gain.gain.exponentialRampToValueAtTime(0.045, now + index * 0.085 + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.085 + 0.11);
+                    osc.connect(gain); gain.connect(gameAudioContext.destination);
+                    osc.start(now + index * 0.085); osc.stop(now + index * 0.085 + 0.12);
+                });
+            } catch (_) {}
+        }
+
         async function initApp() {
             lucide.createIcons();
+            loadGamePreferences();
             setupAppleTouchIcon();
             
             const savedName = localStorage.getItem('casus_player_name');
@@ -843,6 +955,7 @@
                         createdAt: Date.now(),
                         expireAt: getThirtyDaysFromNow(),
                         locations: [...DEFAULT_LOCATIONS],
+                        locationCategory: "Karışık",
                         players: {
                             [currentUser.uid]: {
                                 id: currentUser.uid,
@@ -986,6 +1099,9 @@
                 `).join('');
 
                 document.getElementById('host-add-location-box').classList.toggle('hidden', !isHost);
+                document.getElementById('lobby-category-box').classList.toggle('hidden', !isHost);
+                const categorySelect = document.getElementById('lobby-category-select');
+                if (categorySelect) categorySelect.value = currentRoomData.locationCategory || "Karışık";
                 document.getElementById('host-start-area').classList.toggle('hidden', !isHost);
                 document.getElementById('guest-wait-area').classList.toggle('hidden', isHost);
                 lucide.createIcons();
@@ -1224,6 +1340,19 @@
             }
         }
 
+
+        window.changeLocationCategory = async function(category) {
+            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
+            const preset = LOCATION_CATEGORIES[category];
+            if (!preset) return;
+            await updateDoc(getRoomRef(currentRoomCode), {
+                locationCategory: category,
+                locations: [...preset]
+            });
+            showToast(`${category} kategorisi seçildi.`, "success");
+            playGameFeedback("success");
+        };
+
         window.addLocation = async function() {
             const input = document.getElementById('input-new-location');
             const val = input.value.trim();
@@ -1246,6 +1375,7 @@
         };
 
         window.startGame = async function() {
+            playGameFeedback('success');
             const playersArr = Object.values(currentRoomData.players || {});
             if (playersArr.length < 2) return showToast("Başlamak için en az 2 oyuncu gerekli.", "error");
 
@@ -1381,6 +1511,7 @@
         };
 
         window.toggleRoleVisibility = function() {
+            playGameFeedback('tap');
             isRoleCardOpen = !isRoleCardOpen;
             const content = document.getElementById('role-secret-content');
             const chevron = document.getElementById('role-chevron');
@@ -1392,6 +1523,7 @@
         };
 
         window.submitQuestion = async function() {
+            playGameFeedback('tap');
             if (isSubmitting) return;
             const qText = document.getElementById('input-question-text').value.trim();
             if (!qText) return showToast("Lütfen bir soru yaz.", "error");
@@ -1411,6 +1543,7 @@
         };
 
         window.submitAnswer = async function() {
+            playGameFeedback('success');
             if (isSubmitting) return;
             const aText = document.getElementById('input-answer-text').value.trim();
             if (!aText) return showToast("Lütfen cevabını yaz.", "error");
@@ -1467,6 +1600,7 @@
         };
 
         window.castVote = async function(suspectId) {
+            playGameFeedback('vote');
             if (isSubmitting) return;
             isSubmitting = true;
             try {
