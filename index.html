@@ -50,6 +50,26 @@
         .active-turn-glow {
             animation: pulse-border 2s infinite;
         }
+
+        /* Casus Kim 2.0.1 — ana ekran ve lobi deneyimi */
+        :root { color-scheme: dark; }
+        body { background: radial-gradient(ellipse at 50% -15%, rgba(16,185,129,.16), transparent 42%), #080d17; }
+        .app-shell { position: relative; isolation: isolate; }
+        .hero-orb { position:absolute; width:230px; height:230px; border-radius:50%; filter:blur(70px); opacity:.18; pointer-events:none; z-index:-1; }
+        .hero-title { letter-spacing:-.065em; text-shadow:0 8px 40px rgba(16,185,129,.12); }
+        .eyebrow { letter-spacing:.19em; }
+        .primary-action { box-shadow:0 12px 32px rgba(5,150,105,.22), inset 0 1px 0 rgba(255,255,255,.13); }
+        .secondary-action { background:rgba(30,41,59,.58); border:1px solid rgba(100,116,139,.35); }
+        .section-kicker { color:#94a3b8; font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+        .lobby-player { min-height:66px; background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(15,23,42,.58)); border:1px solid rgba(71,85,105,.42); transition:border-color .2s, transform .2s; }
+        .lobby-player:active { transform:scale(.985); }
+        .player-avatar { background:linear-gradient(145deg,rgba(16,185,129,.25),rgba(20,184,166,.08)); border:1px solid rgba(52,211,153,.22); }
+        .room-code-panel { background:linear-gradient(135deg,rgba(6,78,59,.42),rgba(15,23,42,.9) 65%); border:1px solid rgba(52,211,153,.24); }
+        .soft-glow { box-shadow:0 0 35px rgba(16,185,129,.08); }
+        .view-enter { animation:viewEnter .32s ease-out both; }
+        @keyframes viewEnter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+        button, input { touch-action:manipulation; }
+        @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500/30 selection:text-emerald-200">
@@ -63,7 +83,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-base tracking-tight text-white leading-tight">Casus Kim?</h1>
-                    <p class="text-[11px] text-slate-400 font-medium">O götü bulalım</p>
+                    <p class="text-[11px] text-slate-400 font-medium">Kimseye güvenme.</p>
                 </div>
             </div>
 
@@ -89,117 +109,130 @@
             <p class="text-slate-400 text-sm font-medium">Bağlantı kuruluyor...</p>
         </div>
 
-        <!-- 1. GİRİŞ EKRANI -->
-        <div id="view-join" class="hidden space-y-6">
-            <div class="glass-card rounded-2xl p-6 shadow-xl">
-                <div class="mb-6">
-                    <h2 class="text-xl font-bold text-white mb-1">Oyuna Katıl</h2>
-                    <p class="text-sm text-slate-400">İsmini ve grup oda kodunu girerek istediğin zaman hamleni yap.</p>
+        <!-- 1. GİRİŞ EKRANI — 2.0.1 -->
+        <div id="view-join" class="hidden app-shell space-y-5 view-enter">
+            <div class="hero-orb" style="top:20px;right:-95px;background:#10b981"></div>
+            <section class="relative overflow-hidden rounded-[28px] border border-emerald-500/15 bg-gradient-to-br from-emerald-950/55 via-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-2xl soft-glow">
+                <div class="absolute -right-8 -top-8 h-36 w-36 rounded-full border border-emerald-400/10"></div>
+                <div class="absolute -right-2 -top-2 h-24 w-24 rounded-full border border-emerald-400/10"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-extrabold eyebrow text-emerald-300">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span> ARKADAŞLARINLA OYNA
+                    </div>
+                    <div class="mt-6 flex items-center gap-4">
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-400/10 shadow-lg shadow-emerald-950/50">
+                            <i data-lucide="venetian-mask" class="h-9 w-9 text-emerald-300"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-[.22em] text-emerald-300/80">CASUS KİM?</p>
+                            <h2 class="hero-title mt-0.5 text-4xl sm:text-5xl font-extrabold text-white">Kimseye<br class="sm:hidden"> güvenme.</h2>
+                        </div>
+                    </div>
+                    <p class="mt-5 max-w-sm text-sm leading-6 text-slate-300">Herkes aynı mekanı biliyor... Bir kişi hariç. Soruları sor, şüpheleri dağıt ve casusu ortaya çıkar.</p>
+                    <div class="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-300">
+                        <span class="rounded-full bg-white/5 px-3 py-1.5"><i data-lucide="users" class="mr-1 inline h-3.5 w-3.5 text-emerald-300"></i> 3+ oyuncu</span>
+                        <span class="rounded-full bg-white/5 px-3 py-1.5"><i data-lucide="message-circle" class="mr-1 inline h-3.5 w-3.5 text-emerald-300"></i> Blöf & tahmin</span>
+                        <span class="rounded-full bg-white/5 px-3 py-1.5"><i data-lucide="zap" class="mr-1 inline h-3.5 w-3.5 text-purple-300"></i> Sabotaj kartları</span>
+                    </div>
                 </div>
+            </section>
 
+            <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+                <div class="mb-5 flex items-center justify-between">
+                    <div>
+                        <p class="section-kicker">Hemen başlayalım</p>
+                        <h3 class="mt-1 text-xl font-extrabold text-white">Oyuncu bilgileri</h3>
+                    </div>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-emerald-300"><i data-lucide="gamepad-2" class="h-5 w-5"></i></div>
+                </div>
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Oyuncu Adın</label>
-                        <input type="text" id="input-player-name" maxlength="20" placeholder="Örn: Eren, Hamit..." 
-                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Oda Kodu</label>
-                            <button type="button" onclick="generateRandomCode()" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Yeni Kod Üret
-                            </button>
+                        <label class="mb-2 block text-xs font-bold text-slate-300" for="input-player-name">Oyuncu adın</label>
+                        <div class="relative">
+                            <i data-lucide="user-round" class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                            <input type="text" id="input-player-name" maxlength="20" autocomplete="nickname" placeholder="Nasıl hitap edelim?" class="w-full rounded-2xl border border-slate-700/80 bg-slate-950/75 py-4 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
                         </div>
-                        <input type="text" id="input-room-code" maxlength="10" placeholder="Örn: CANDARLI" 
-                            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-mono uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
                     </div>
-
-                    <button onclick="joinOrCreateRoom()" id="btn-join-room" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-                        <span>Odaya Gir / Kur</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    <div>
+                        <div class="mb-2 flex items-center justify-between">
+                            <label class="block text-xs font-bold text-slate-300" for="input-room-code">Oda kodu</label>
+                            <button type="button" onclick="generateRandomCode()" class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 transition hover:text-emerald-300"><i data-lucide="wand-sparkles" class="h-3.5 w-3.5"></i> Kod üret</button>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="key-round" class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                            <input type="text" id="input-room-code" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="ÖRN. CANDARLI" class="w-full rounded-2xl border border-slate-700/80 bg-slate-950/75 py-4 pl-11 pr-4 font-mono text-base font-bold uppercase tracking-[.18em] text-white placeholder:font-sans placeholder:text-xs placeholder:font-medium placeholder:tracking-normal placeholder:text-slate-600 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+                        </div>
+                        <p class="mt-2 text-[11px] leading-5 text-slate-500">Yeni bir kod yazarsan oda kurulur; arkadaşının kodunu girersen odasına katılırsın.</p>
+                    </div>
+                    <button onclick="joinOrCreateRoom()" id="btn-join-room" class="primary-action flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-4 text-sm font-extrabold text-white transition hover:brightness-110 active:scale-[.985] disabled:cursor-wait disabled:opacity-60">
+                        <span>Oyuna Başla</span><i data-lucide="arrow-up-right" class="h-4 w-4"></i>
                     </button>
                 </div>
-            </div>
+            </section>
 
-            <!-- Nasıl Oynanır Özeti -->
-            <div class="glass-card rounded-2xl p-5 border-slate-800/60">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-                    <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i> Nasıl Oynanır?
-                </h3>
-                <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-400 font-bold">1.</span>
-                        <span>Herkes aynı oda kodunu girer. Oyun başladığında 1 kişi gizlice <b>Casus</b> seçilir, diğerleri aynı mekanı görür.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-400 font-bold">2.</span>
-                        <span>Her oyuncuya el başında tek kullanımlık bir <b>Sabotaj Kartı</b> (Kelime Tuzağı, Ayna veya Sis Bombası) verilir.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-400 font-bold">3.</span>
-                        <span>En az 1 soru-cevap tamamlandıktan sonra oylamaya geçilebilir. Casus mekanı tahmin ederse oyunu kazanır!</span>
-                    </li>
-                </ul>
+            <button type="button" onclick="document.getElementById('how-to-play').classList.toggle('hidden')" class="flex w-full items-center justify-between rounded-2xl border border-slate-800/80 bg-slate-900/45 px-4 py-3.5 text-left transition hover:bg-slate-900">
+                <span class="flex items-center gap-2.5 text-sm font-bold text-slate-200"><i data-lucide="circle-help" class="h-4 w-4 text-emerald-400"></i> Nasıl oynanır?</span>
+                <i data-lucide="chevron-down" class="h-4 w-4 text-slate-500"></i>
+            </button>
+            <div id="how-to-play" class="hidden glass-card rounded-2xl p-5">
+                <ol class="space-y-3 text-xs leading-5 text-slate-300">
+                    <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-extrabold text-emerald-300">1</span><span>Herkes aynı oda koduyla katılır. Herkes aynı mekanı görür; bir kişi gizlice casus olur.</span></li>
+                    <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-extrabold text-emerald-300">2</span><span>Sorular sorun, cevapları dinleyin ve casusun kim olduğunu anlamaya çalışın.</span></li>
+                    <li class="flex gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-extrabold text-emerald-300">3</span><span>Oylamada casusu bulun. Casus da konuşmalardan mekanı tahmin etmeye çalışır!</span></li>
+                </ol>
             </div>
+            <p class="pb-2 text-center text-[10px] font-medium tracking-wide text-slate-600">ARKADAŞLAR • ŞÜPHE • BOLCA BLÖF</p>
         </div>
 
-        <!-- 2. BEKLEME ODASI (LOBİ) -->
-        <div id="view-lobby" class="hidden space-y-5">
-            <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-slate-400 font-medium">Arkadaşlarını Davet Et</p>
-                    <p id="lobby-room-code-display" class="text-2xl font-mono font-extrabold text-emerald-400 tracking-widest mt-0.5"></p>
-                </div>
-                <button onclick="copyRoomLink()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 transition">
-                    <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Kodu Kopyala</span>
-                </button>
+        <!-- 2. BEKLEME ODASI (LOBİ) — 2.0.1 -->
+        <div id="view-lobby" class="hidden app-shell space-y-4 view-enter">
+            <div class="flex items-center justify-between px-1">
+                <div><p class="section-kicker">Oyun alanı</p><h2 class="mt-1 text-2xl font-extrabold tracking-tight text-white">Arkadaşlarını bekliyoruz</h2></div>
+                <span class="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> LOBİ AÇIK</span>
             </div>
 
-            <!-- Oyuncular Listesi -->
-            <div class="glass-card rounded-2xl p-5">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Odadaki Oyuncular</span>
-                    </h3>
-                    <span id="lobby-player-count" class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">0 Kişi</span>
+            <section class="room-code-panel soft-glow rounded-3xl p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div><p class="section-kicker text-emerald-200/70">Arkadaşlarını davet et</p><p class="mt-1 text-xs text-slate-300">Bu kodu arkadaşlarınla paylaş</p></div>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300"><i data-lucide="send" class="h-5 w-5"></i></div>
                 </div>
-                <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-            </div>
-
-            <!-- Mekan Havuzu Yönetimi -->
-            <div class="glass-card rounded-2xl p-5">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                        <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i>
-                        <span>Oyun Mekanları</span>
-                    </h3>
-                    <span id="lobby-location-count" class="text-xs text-slate-400">8 Mekan</span>
+                <div class="mt-4 flex items-center justify-between gap-3">
+                    <p id="lobby-room-code-display" class="break-all font-mono text-3xl font-black tracking-[.18em] text-white sm:text-4xl"></p>
+                    <button onclick="copyRoomLink()" class="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-extrabold text-emerald-950 shadow-lg shadow-emerald-950/30 transition hover:bg-emerald-300 active:scale-95"><i data-lucide="copy" class="h-4 w-4"></i><span>Kopyala</span></button>
                 </div>
+            </section>
 
+            <section class="glass-card rounded-3xl p-5">
+                <div class="mb-4 flex items-center justify-between">
+                    <div><p class="section-kicker">Takımın</p><h3 class="mt-1 text-base font-extrabold text-white">Oyuncular</h3></div>
+                    <span id="lobby-player-count" class="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-extrabold text-emerald-300">0 Kişi</span>
+                </div>
+                <div id="lobby-players-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+                <p class="mt-3 text-center text-[11px] text-slate-500">Arkadaşların katıldıkça burada görünecek.</p>
+            </section>
+
+            <section class="glass-card rounded-3xl p-5">
+                <div class="mb-3 flex items-center justify-between gap-3">
+                    <div><p class="section-kicker">Oyun içeriği</p><h3 class="mt-1 text-base font-extrabold text-white">Mekan havuzu</h3></div>
+                    <span id="lobby-location-count" class="rounded-full bg-slate-800 px-3 py-1.5 text-[11px] font-bold text-slate-300">8 Mekan</span>
+                </div>
                 <div id="host-add-location-box" class="hidden mb-3 flex gap-2">
-                    <input type="text" id="input-new-location" maxlength="45" placeholder="Yeni mekan ekle..." 
-                        class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-                    <button onclick="addLocation()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-emerald-400 transition">
-                        Ekle
-                    </button>
+                    <input type="text" id="input-new-location" maxlength="45" placeholder="Yeni mekan ekle..." class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-3 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500">
+                    <button onclick="addLocation()" class="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20">Ekle</button>
                 </div>
-
                 <div id="lobby-locations-list" class="flex flex-wrap gap-2"></div>
-            </div>
+                <p class="mt-3 text-[10px] leading-4 text-slate-500">Oda kurucusu mekan ekleyebilir veya kaldırabilir.</p>
+            </section>
 
-            <!-- Oyunu Başlat Butonu -->
-            <div id="host-start-area" class="hidden">
-                <button onclick="startGame()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-xl shadow-emerald-950/60 flex items-center justify-center gap-2 transition">
-                    <i data-lucide="play" class="w-5 h-5 fill-current"></i>
-                    <span>Oyunu Başlat (Roller & Sabotaj Kartları Dağıtılsın)</span>
-                </button>
-                <p class="text-center text-[11px] text-slate-400 mt-2">En az 3 oyuncu önerilir (Test için 2 kişiyle de başlatabilirsiniz).</p>
+            <div id="host-start-area" class="hidden sticky bottom-3 z-20">
+                <div class="rounded-2xl border border-slate-700/70 bg-slate-950/90 p-2 shadow-2xl backdrop-blur-xl">
+                    <button onclick="startGame()" class="primary-action flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-4 text-sm font-extrabold text-white transition hover:brightness-110 active:scale-[.99]"><i data-lucide="play" class="h-5 w-5 fill-current"></i><span>Oyunu Başlat</span><i data-lucide="arrow-right" class="ml-1 h-4 w-4"></i></button>
+                    <p class="pt-2 text-center text-[10px] text-slate-500">En az 3 oyuncu önerilir. İstersen test için 2 kişiyle de başlayabilirsin.</p>
+                </div>
             </div>
-            <div id="guest-wait-area" class="hidden text-center py-4 glass-card rounded-2xl">
-                <p class="text-sm text-slate-300 font-medium">Oda kurucusunun oyunu başlatması bekleniyor...</p>
+            <div id="guest-wait-area" class="hidden rounded-2xl border border-slate-700/60 bg-slate-900/70 px-4 py-5 text-center">
+                <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400/10 text-amber-300"><i data-lucide="hourglass" class="h-4 w-4"></i></div>
+                <p class="text-sm font-bold text-slate-200">Kurucu bekleniyor</p><p class="mt-1 text-xs text-slate-400">Oda kurucusu oyunu başlattığında haberin olacak.</p>
             </div>
         </div>
 
@@ -647,6 +680,10 @@
         }
 
         function onUserReady() {
+            const savedName = localStorage.getItem('casus_player_name');
+            if (savedName && !document.getElementById('input-player-name').value) {
+                document.getElementById('input-player-name').value = savedName;
+            }
             const lastRoom = localStorage.getItem('casus_last_room');
             if (lastRoom && document.getElementById('input-player-name').value.trim()) {
                 document.getElementById('input-room-code').value = lastRoom;
@@ -659,7 +696,11 @@
         function showView(viewId) {
             const views = ['view-loading', 'view-join', 'view-lobby', 'view-playing', 'view-voting', 'view-finished'];
             views.forEach(v => document.getElementById(v).classList.add('hidden'));
-            document.getElementById(viewId).classList.remove('hidden');
+            const activeView = document.getElementById(viewId);
+            activeView.classList.remove('hidden');
+            activeView.classList.remove('view-enter');
+            void activeView.offsetWidth;
+            activeView.classList.add('view-enter');
             lucide.createIcons();
         }
 
@@ -833,17 +874,15 @@
                 document.getElementById('lobby-player-count').textContent = `${playersArr.length} Kişi`;
 
                 const pList = document.getElementById('lobby-players-list');
-                pList.innerHTML = playersArr.map(p => `
-                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center">
-                                ${escapeHtml(p.name.charAt(0).toUpperCase())}
-                            </div>
-                            <span class="text-sm font-medium text-white">${escapeHtml(p.name)}</span>
+                pList.innerHTML = playersArr.map((p, index) => `
+                    <div class="lobby-player flex items-center justify-between rounded-2xl px-3.5 py-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <div class="player-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black text-emerald-300">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+                            <div class="min-w-0"><span class="block truncate text-sm font-bold text-white">${escapeHtml(p.name)}</span><span class="text-[10px] text-slate-500">Oyuncu ${index + 1}</span></div>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            ${p.id === currentRoomData.hostId ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">Kurucu</span>' : ''}
-                            ${isHost && p.id !== currentUser.uid ? `<button onclick="kickPlayer('${p.id}')" title="Lobiden Çıkar" class="p-1 text-slate-500 hover:text-rose-400 transition"><i data-lucide="user-x" class="w-3.5 h-3.5"></i></button>` : ''}
+                        <div class="flex shrink-0 items-center gap-1.5">
+                            ${p.id === currentRoomData.hostId ? '<span class="rounded-lg border border-amber-400/15 bg-amber-400/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-amber-300">Kurucu</span>' : '<span class="rounded-lg bg-slate-800/80 px-2 py-1 text-[9px] font-bold text-slate-400">Katıldı</span>'}
+                            ${isHost && p.id !== currentUser.uid ? `<button onclick="kickPlayer('${p.id}')" title="Lobiden Çıkar" class="ml-1 rounded-lg p-2 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"><i data-lucide="user-x" class="h-4 w-4"></i></button>` : ''}
                         </div>
                     </div>
                 `).join('');
@@ -852,7 +891,7 @@
                 document.getElementById('lobby-location-count').textContent = `${locs.length} Mekan`;
                 const lList = document.getElementById('lobby-locations-list');
                 lList.innerHTML = locs.map((loc, idx) => `
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs text-slate-200">
+                    <span class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-900/80 px-3 py-2 text-xs font-medium text-slate-200">
                         <span>${escapeHtml(loc)}</span>
                         ${isHost && locs.length > 2 ? `<button onclick="removeLocation(${idx})" class="text-slate-500 hover:text-rose-400 ml-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
                     </span>

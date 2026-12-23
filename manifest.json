@@ -1,7 +1,7 @@
 {
   "name": "Casus Kim? | Özel Grup Oyunu",
   "short_name": "Casus Kim?",
-  "description": "Arkadaş grubuna özel asenkron Casus Kim? oyunu.",
+  "description": "Arkadaşlarınla şüphe, blöf ve eğlence dolu Casus Kim? oyunu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,5 +1,16 @@
 # 🕵️ Casus Kim? | Özel Grup Oyunu
 
+> **Sürüm 2.0.1** — Ana ekran ve lobi kullanıcı deneyimi yenilendi.
+
+## 2.0.1 Yenilikleri
+* Yeni karşılama alanı, daha net oyun açıklaması ve belirgin başlangıç akışı.
+* Oyuncu adı ve oda kodu alanları mobil kullanım için yeniden tasarlandı.
+* “Nasıl oynanır?” bölümü açılır/kapanır hale getirildi.
+* Lobi; davet kodu, oyuncu listesi ve mekan havuzu bölümleriyle yeniden düzenlendi.
+* Oyuncu kartları, kurucu etiketi ve sabit başlatma alanı görsel olarak iyileştirildi.
+* Son kullanılan oyuncu adı yerel olarak hatırlanır.
+* Hareket azaltma tercihi olan cihazlarda animasyonlar azaltılır.
+
 Arkadaş grubunuzla aynı anda çevrimiçi olmanıza gerek kalmadan, herkesin kendi müsait zamanında girip hamlesini yapabileceği **asenkron (sıra tabanlı)** ve tarayıcı tabanlı "Casus Kim?" (Spyfall) web oyunu.
 
 🔗 **Canlı Oyun Linki:** [https://erenoden.github.io/Casuskim/](https://erenoden.github.io/Casuskim/)
