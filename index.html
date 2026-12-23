@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Casus Kim? | Özel Grup Oyunu</title>
     
-    <!-- iPhone / iOS Ana Ekran ve Tam Ekran (PWA) Ayarları (Tek Dosyaya Gömülü) -->
+    <!-- PWA ve Mobil Tam Ekran Ayarları -->
+    <link rel="manifest" href="./manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Casus Kim?">
     <meta name="theme-color" content="#090d16">
-    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090d16'/%3E%3Cpath d='M140 205 C140 135, 372 135, 372 205 L350 220 L162 220 Z' fill='%2310b981'/%3E%3Cellipse cx='256' cy='218' rx='165' ry='24' fill='%2314b8a6'/%3E%3Cpath d='M135 270 Q256 245 377 270 L365 325 Q295 340 256 300 Q217 340 147 325 Z' fill='%231e293b'/%3E%3Cellipse cx='195' cy='292' rx='24' ry='12' fill='%23f43f5e'/%3E%3Cellipse cx='317' cy='292' rx='24' ry='12' fill='%23f43f5e'/%3E%3Ctext x='256' y='425' font-family='Arial' font-weight='800' font-size='76' fill='%23f8fafc' text-anchor='middle'%3ECASUS?%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-touch-icon-link" href="">
 
@@ -63,7 +63,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-base tracking-tight text-white leading-tight">Casus Kim?</h1>
-                    <p class="text-[11px] text-slate-400 font-medium">Asenkron Grup Oyunu</p>
+                    <p class="text-[11px] text-slate-400 font-medium">O götü bulalım</p>
                 </div>
             </div>
 
@@ -138,7 +138,7 @@
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="text-emerald-400 font-bold">3.</span>
-                        <span>Yeterince ipucu toplandığında oylama başlatılır. Casus yakalanmadan mekanı tahmin ederse oyunu çalar!</span>
+                        <span>Yeterince ipucu toplandığında oylama başlatılır. Casus yakalanmadan mekanı tahmin ederse oyunu kazanır!</span>
                     </li>
                 </ul>
             </div>
@@ -268,7 +268,7 @@
                         </p>
                         <textarea id="input-question-text" rows="2" maxlength="200" placeholder="Örn: Buraya gelirken yanına ne alırsın? veya Burada hava nasıl?" 
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
-                        <button onclick="submitQuestion()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <button id="btn-submit-question" onclick="submitQuestion()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
                             <i data-lucide="send" class="w-4 h-4"></i> Soruyu Gönder
                         </button>
                     </div>
@@ -298,7 +298,7 @@
                         <p class="text-xs text-emerald-400 font-semibold">Soru sana soruldu! Cevabını yaz:</p>
                         <textarea id="input-answer-text" rows="2" maxlength="200" placeholder="Cevabını buraya yaz..." 
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
-                        <button onclick="submitAnswer()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <button id="btn-submit-answer" onclick="submitAnswer()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
                             <i data-lucide="check-circle" class="w-4 h-4"></i> Cevabı Gönder
                         </button>
                     </div>
@@ -318,8 +318,8 @@
                         <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
                         <span>Soru & Cevap Geçmişi</span>
                     </h3>
-                    <button onclick="startVoting()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="vote" class="w-3.5 h-3.5"></i> Oylamaya Geç
+                    <button id="btn-start-voting" onclick="openVotingConfirmModal()" class="px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-500 text-xs font-bold transition flex items-center gap-1.5 cursor-not-allowed">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> Oylamaya Geç
                     </button>
                 </div>
 
@@ -432,6 +432,27 @@
         </div>
     </div>
 
+    <!-- Oylamaya Geçiş Onay Modalı -->
+    <div id="modal-confirm-voting" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-6 border border-rose-500/40 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="vote" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Oylamaya Geçilsin mi?</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Soru-cevap turu sonlandırılacak ve herkes casus olduğunu düşündüğü kişiye oy verecek. Emin misin?
+            </p>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeVotingConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">
+                    Vazgeç
+                </button>
+                <button onclick="confirmAndStartVoting()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow-lg shadow-rose-950/50 transition">
+                    Evet, Başlat
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Alt Bilgi -->
     <footer class="py-4 text-center text-[11px] text-slate-600">
         Casus Kim? • Özel Grup Sürümü
@@ -447,14 +468,14 @@
         // 1. VARSAYILAN MEKAN LİSTESİ (Grubunuza Özel)
         // =========================================================================
         const DEFAULT_LOCATIONS = [
-            "Çandarlı Öden ailesi yazlık",
-            "Uysal Ailesi Teknesi",
-            "Sivritepe ailesi Avcılar Caddebostan evi",
-            "Hamit Özay Evi",
-            "Akçalı Ailesi evi",
-            "Ecocert ofis",
-            "Safe Spice ofis",
-            "Ege Üniversitesi hastanesi"
+            "Dikili Çandarlı",
+            "Tekne",
+            "Avcılar Caddebostan",
+            "Hamam",
+            "Plaj",
+            "Uçak",
+            "Uzay istasyonu",
+            "Ege Üniversitesi Hastanesi"
         ];
 
         // =========================================================================
@@ -482,6 +503,7 @@
         let currentRoomData = null;
         let unsubscribeRoom = null;
         let isRoleCardOpen = false;
+        let isSubmitting = false;
 
         // Yardımcı Fonksiyon: Oda Belge Referansı
         function getRoomRef(roomCode) {
@@ -830,7 +852,17 @@
                     }
                 }
 
+                // Oylama Butonu Durumu (En az 1 soru-cevap tamamlanınca aktif olur)
                 const history = currentRoomData.qaHistory || [];
+                const voteBtn = document.getElementById('btn-start-voting');
+                if (history.length >= 1) {
+                    voteBtn.className = "px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer";
+                    voteBtn.innerHTML = `<i data-lucide="vote" class="w-3.5 h-3.5"></i> Oylamaya Geç`;
+                } else {
+                    voteBtn.className = "px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 text-slate-500 text-xs font-bold transition flex items-center gap-1.5 cursor-not-allowed";
+                    voteBtn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i> Oylamaya Geç`;
+                }
+
                 const hList = document.getElementById('qa-history-list');
                 if (history.length === 0) {
                     hList.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Henüz tamamlanmış soru-cevap yok. İlk soruyu bekliyoruz!</p>`;
@@ -1005,58 +1037,85 @@
 
         // Soru Gönder
         window.submitQuestion = async function() {
+            if (isSubmitting) return;
             const qText = document.getElementById('input-question-text').value.trim();
             if (!qText) return showToast("Lütfen bir soru yaz.", "error");
 
-            await updateDoc(getRoomRef(currentRoomCode), {
-                currentQuestion: qText
-            });
-            document.getElementById('input-question-text').value = '';
-            showToast("Soru gönderildi!", "success");
+            isSubmitting = true;
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    currentQuestion: qText
+                });
+                document.getElementById('input-question-text').value = '';
+                showToast("Soru gönderildi!", "success");
+            } finally {
+                isSubmitting = false;
+            }
         };
 
         // Cevap Gönder ve Sırayı İlerlet
         window.submitAnswer = async function() {
+            if (isSubmitting) return;
             const aText = document.getElementById('input-answer-text').value.trim();
             if (!aText) return showToast("Lütfen cevabını yaz.", "error");
 
-            const askerId = currentRoomData.currentAskerId;
-            const targetId = currentRoomData.currentTargetId;
-            const askerName = currentRoomData.players[askerId]?.name || 'Oyuncu';
-            const targetName = currentRoomData.players[targetId]?.name || 'Oyuncu';
+            isSubmitting = true;
+            try {
+                const askerId = currentRoomData.currentAskerId;
+                const targetId = currentRoomData.currentTargetId;
+                const askerName = currentRoomData.players[askerId]?.name || 'Oyuncu';
+                const targetName = currentRoomData.players[targetId]?.name || 'Oyuncu';
 
-            const newEntry = {
-                askerId,
-                askerName,
-                targetId,
-                targetName,
-                question: currentRoomData.currentQuestion,
-                answer: aText,
-                timestamp: Date.now()
-            };
+                const newEntry = {
+                    askerId,
+                    askerName,
+                    targetId,
+                    targetName,
+                    question: currentRoomData.currentQuestion,
+                    answer: aText,
+                    timestamp: Date.now()
+                };
 
-            const order = currentRoomData.turnOrder || Object.keys(currentRoomData.players);
-            const nextIndex = ((currentRoomData.turnIndex || 0) + 1) % order.length;
-            const nextAsker = targetId;
-            let nextTarget = order[(order.indexOf(nextAsker) + 1) % order.length];
-            if (nextTarget === askerId && order.length > 2) {
-                nextTarget = order[(order.indexOf(nextAsker) + 2) % order.length];
+                const order = currentRoomData.turnOrder || Object.keys(currentRoomData.players);
+                const nextIndex = ((currentRoomData.turnIndex || 0) + 1) % order.length;
+                const nextAsker = targetId;
+                const askerPos = order.indexOf(nextAsker);
+                let nextTarget = order[(askerPos + 1) % order.length];
+                if (nextTarget === askerId && order.length > 2) {
+                    nextTarget = order[(askerPos + 2) % order.length];
+                }
+
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    qaHistory: [...(currentRoomData.qaHistory || []), newEntry],
+                    currentQuestion: null,
+                    turnIndex: nextIndex,
+                    currentAskerId: nextAsker,
+                    currentTargetId: nextTarget
+                });
+
+                document.getElementById('input-answer-text').value = '';
+                showToast("Cevabın kaydedildi, sıra geçti!", "success");
+            } finally {
+                isSubmitting = false;
             }
-
-            await updateDoc(getRoomRef(currentRoomCode), {
-                qaHistory: [...(currentRoomData.qaHistory || []), newEntry],
-                currentQuestion: null,
-                turnIndex: nextIndex,
-                currentAskerId: nextAsker,
-                currentTargetId: nextTarget
-            });
-
-            document.getElementById('input-answer-text').value = '';
-            showToast("Cevabın kaydedildi, sıra geçti!", "success");
         };
 
-        // Oylamaya Geç
-        window.startVoting = async function() {
+        // Oylamaya Geçiş Onay Modalı ve Başlatma
+        window.openVotingConfirmModal = function() {
+            const history = currentRoomData?.qaHistory || [];
+            if (history.length < 1) {
+                return showToast("Oylamaya geçmek için önce en az 1 soru-cevap tamamlanmalı!", "error");
+            }
+            document.getElementById('modal-confirm-voting').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeVotingConfirmModal = function() {
+            document.getElementById('modal-confirm-voting').classList.add('hidden');
+        };
+
+        window.confirmAndStartVoting = async function() {
+            closeVotingConfirmModal();
             await updateDoc(getRoomRef(currentRoomCode), {
                 status: 'voting',
                 votes: {}
@@ -1065,19 +1124,25 @@
 
         // Oy Kullan
         window.castVote = async function(suspectId) {
-            const updatedVotes = {
-                ...(currentRoomData.votes || {}),
-                [currentUser.uid]: suspectId
-            };
+            if (isSubmitting) return;
+            isSubmitting = true;
+            try {
+                const updatedVotes = {
+                    ...(currentRoomData.votes || {}),
+                    [currentUser.uid]: suspectId
+                };
 
-            const totalPlayers = Object.keys(currentRoomData.players || {}).length;
-            if (Object.keys(updatedVotes).length >= totalPlayers) {
-                await evaluateVotesAndFinish(updatedVotes);
-            } else {
-                await updateDoc(getRoomRef(currentRoomCode), {
-                    votes: updatedVotes
-                });
-                showToast("Oyun kaydedildi!", "success");
+                const totalPlayers = Object.keys(currentRoomData.players || {}).length;
+                if (Object.keys(updatedVotes).length >= totalPlayers) {
+                    await evaluateVotesAndFinish(updatedVotes);
+                } else {
+                    await updateDoc(getRoomRef(currentRoomCode), {
+                        votes: updatedVotes
+                    });
+                    showToast("Oyun kaydedildi!", "success");
+                }
+            } finally {
+                isSubmitting = false;
             }
         };
 
