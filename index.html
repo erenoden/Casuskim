@@ -10,6 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Casus Kim?">
     <meta name="theme-color" content="#090d16">
+    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090d16'/%3E%3Cpath d='M140 205 C140 135, 372 135, 372 205 L350 220 L162 220 Z' fill='%2310b981'/%3E%3Cellipse cx='256' cy='218' rx='165' ry='24' fill='%2314b8a6'/%3E%3Cpath d='M135 270 Q256 245 377 270 L365 325 Q295 340 256 300 Q217 340 147 325 Z' fill='%231e293b'/%3E%3Cellipse cx='195' cy='292' rx='24' ry='12' fill='%23f43f5e'/%3E%3Cellipse cx='317' cy='292' rx='24' ry='12' fill='%23f43f5e'/%3E%3Ctext x='256' y='425' font-family='Arial' font-weight='800' font-size='76' fill='%23f8fafc' text-anchor='middle'%3ECASUS?%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-touch-icon-link" href="">
 
@@ -62,7 +63,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-base tracking-tight text-white leading-tight">Casus Kim?</h1>
-                    <p class="text-[11px] text-slate-400 font-medium">O götü bulalım</p>
+                    <p class="text-[11px] text-slate-400 font-medium">Asenkron Grup Oyunu</p>
                 </div>
             </div>
 
@@ -137,7 +138,7 @@
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="text-emerald-400 font-bold">3.</span>
-                        <span>Yeterince ipucu toplandığında oylama başlatılır. Casus yakalanmadan mekanı tahmin ederse oyunu kazanır!</span>
+                        <span>Yeterince ipucu toplandığında oylama başlatılır. Casus yakalanmadan mekanı tahmin ederse oyunu çalar!</span>
                     </li>
                 </ul>
             </div>
@@ -446,14 +447,14 @@
         // 1. VARSAYILAN MEKAN LİSTESİ (Grubunuza Özel)
         // =========================================================================
         const DEFAULT_LOCATIONS = [
-            "Dikili Çandarlı",
-            "Tekne",
-            "Avcılar Caddebostan",
-            "Hamam",
-            "Plaj",
-            "Uçak",
-            "Uzay istasyonu",
-            "Ege Üniversitesi Hastanesi"
+            "Çandarlı Öden ailesi yazlık",
+            "Uysal Ailesi Teknesi",
+            "Sivritepe ailesi Avcılar Caddebostan evi",
+            "Hamit Özay Evi",
+            "Akçalı Ailesi evi",
+            "Ecocert ofis",
+            "Safe Spice ofis",
+            "Ege Üniversitesi hastanesi"
         ];
 
         // =========================================================================
