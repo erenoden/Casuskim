@@ -248,6 +248,37 @@
                             Casusa mekanı belli etmeden diğerlerinin mekanı bildiğini doğrula!
                         </p>
                     </div>
+
+                    <!-- Tek Kullanımlık Sabotaj / Özel Güç Kartı -->
+                    <div id="secret-power-card-box" class="mt-4 pt-4 border-t border-slate-800/90 text-left">
+                        <div class="p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Özel Güç Kartın
+                                </span>
+                                <span id="power-card-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300">Kullanılabilir</span>
+                            </div>
+                            <div>
+                                <h4 id="power-card-title" class="text-sm font-bold text-white"></h4>
+                                <p id="power-card-desc" class="text-xs text-slate-300 mt-0.5 leading-relaxed"></p>
+                            </div>
+                            <button id="btn-use-power-card" onclick="usePowerCard()" class="w-full py-2.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span id="btn-use-power-card-text">Kartı Aktif Et</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aktif Sabotaj / Sistem Uyarısı Bandı -->
+            <div id="active-sabotage-banner" class="hidden glass-card rounded-2xl p-4 border border-amber-500/50 bg-amber-950/20 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 block">Sabotaj Etkisi Aktif!</span>
+                    <p id="active-sabotage-text" class="text-xs text-slate-200 mt-0.5 leading-relaxed"></p>
                 </div>
             </div>
 
@@ -296,6 +327,9 @@
 
                     <div id="my-answer-form" class="hidden space-y-3">
                         <p class="text-xs text-emerald-400 font-semibold">Soru sana soruldu! Cevabını yaz:</p>
+                        <div id="forced-word-warning" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 font-medium">
+                            🤐 Sabotaj Etkisi: Cevabında mutlaka <b id="forced-word-target" class="underline uppercase"></b> kelimesini geçirmelisin!
+                        </div>
                         <textarea id="input-answer-text" rows="2" maxlength="200" placeholder="Cevabını buraya yaz..." 
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
                         <button id="btn-submit-answer" onclick="submitAnswer()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition flex items-center justify-center gap-2">
@@ -453,6 +487,22 @@
         </div>
     </div>
 
+    <!-- Ayna Kartı Hedef Seçim Modalı -->
+    <div id="modal-mirror-target" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-6 border border-indigo-500/40 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="repeat" class="w-4 h-4 text-indigo-400"></i> Soruyu Kime Yönlendirelim?
+                </h3>
+                <button onclick="closeMirrorModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300">Sana sorulan bu soruyu senin yerine cevaplayacak kişiyi seç:</p>
+            <div id="mirror-target-options" class="space-y-2"></div>
+        </div>
+    </div>
+
     <!-- Alt Bilgi -->
     <footer class="py-4 text-center text-[11px] text-slate-600">
         Casus Kim? • Özel Grup Sürümü
@@ -477,6 +527,23 @@
             "Uzay istasyonu",
             "Ege Üniversitesi Hastanesi"
         ];
+
+        const POWER_CARDS_META = {
+            forced_word: {
+                title: "🤐 Zorunlu Kelime Tuzağı",
+                desc: "Aktif bir soru varken kullanırsan, cevap verecek kişiyi gizemli bir kelimeyi cümlesinde kullanmaya zorlarsın!"
+            },
+            mirror: {
+                title: "🪞 Ayna (Soruyu Yönlendir)",
+                desc: "Soru sana sorulduğunda cevap vermek yerine topu seçtiğin başka bir oyuncuya atarsın."
+            },
+            smoke_bomb: {
+                title: "⚡ Sis Bombası (Casus Özel)",
+                desc: "En az 1 cevap verildikten sonra kullanırsan son cevabı sansürler ve odaya paranoya salarsın!"
+            }
+        };
+
+        const TRAP_WORDS = ["kırmızı", "gece", "gizli", "asla", "sıcak", "anahtar", "pencere", "kahve"];
 
         // =========================================================================
         // 2. FIREBASE YAPILANDIRMASI (kim-casus Projesi Bağlı)
@@ -554,11 +621,9 @@
             lucide.createIcons();
             setupAppleTouchIcon();
             
-            // Kayıtlı ismi doldur
             const savedName = localStorage.getItem('casus_player_name');
             if (savedName) document.getElementById('input-player-name').value = savedName;
 
-            // URL parametresinde oda varsa doldur
             const urlParams = new URLSearchParams(window.location.search);
             const roomParam = urlParams.get('oda');
             if (roomParam) document.getElementById('input-room-code').value = roomParam.toUpperCase();
@@ -674,6 +739,9 @@
                         currentTargetId: null,
                         currentQuestion: null,
                         qaHistory: [],
+                        powerCards: {},
+                        activeForcedWord: null,
+                        sabotageNotice: null,
                         votes: {},
                         winner: null,
                         winReason: ''
@@ -727,10 +795,12 @@
                 }
                 currentRoomData = snap.data();
                 renderRoomState();
+            }, (err) => {
+                console.warn("Canlı bağlantı kesildi, yeniden bağlanılıyor...", err);
             });
         }
 
-        // Telefon ekranı kilitlenip açıldığında veya WhatsApp'tan dönüldüğünde canlı bağlantıyı tazele
+        // Telefon Ekranı Açıldığında veya Uygulamaya Geri Dönüldüğünde Zorla Senkronize Et
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState === 'visible' && currentRoomCode && db) {
                 try {
@@ -741,7 +811,7 @@
                     }
                     listenToRoom(currentRoomCode);
                 } catch (e) {
-                    console.warn("Senkronizasyon yenileme uyarısı:", e);
+                    console.warn("Senkronizasyon yenileme hatası:", e);
                 }
             }
         });
@@ -758,12 +828,21 @@
             showView('view-join');
         };
 
-        // Oda Kodunu Kopyala
+        // Oda Kodunu Kopyala (iFrame ve Mobil Safari Uyumlu)
         window.copyRoomLink = function() {
             const code = currentRoomCode;
-            navigator.clipboard.writeText(code).then(() => {
+            if (!code) return;
+            const textArea = document.createElement("textarea");
+            textArea.value = code;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
                 showToast(`Oda kodu (${code}) kopyalandı!`, "success");
-            });
+            } catch (e) {
+                showToast(`Oda kodu: ${code}`, "info");
+            }
+            document.body.removeChild(textArea);
         };
 
         // Ekranı Oda Durumuna Göre Çiz
@@ -794,7 +873,7 @@
                         </div>
                         <div class="flex items-center gap-1.5">
                             ${p.id === currentRoomData.hostId ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">Kurucu</span>' : ''}
-                            ${isHost && p.id !== currentUser.uid ? `<button onclick="kickPlayer('${p.id}')" title="Oyuncuyu Çıkar" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/50 transition"><i data-lucide="user-x" class="w-3.5 h-3.5"></i></button>` : ''}
+                            ${isHost && p.id !== currentUser.uid ? `<button onclick="kickPlayer('${p.id}')" title="Odadan Çıkar" class="p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-950/50 transition"><i data-lucide="user-x" class="w-3.5 h-3.5"></i></button>` : ''}
                         </div>
                     </div>
                 `).join('');
@@ -823,6 +902,42 @@
                 document.getElementById('secret-citizen-view').classList.toggle('hidden', isSpy);
                 if (!isSpy) {
                     document.getElementById('secret-location-name').textContent = currentRoomData.selectedLocation;
+                }
+
+                // Sabotaj / Özel Güç Kartı Görünümü
+                const myCard = currentRoomData.powerCards?.[currentUser.uid];
+                const cardBox = document.getElementById('secret-power-card-box');
+                if (myCard && POWER_CARDS_META[myCard.type]) {
+                    cardBox.classList.remove('hidden');
+                    const meta = POWER_CARDS_META[myCard.type];
+                    document.getElementById('power-card-title').textContent = meta.title;
+                    document.getElementById('power-card-desc').textContent = meta.desc;
+                    const useBtn = document.getElementById('btn-use-power-card');
+                    const statusBadge = document.getElementById('power-card-status-badge');
+                    if (myCard.used) {
+                        useBtn.disabled = true;
+                        useBtn.className = "w-full py-2 px-3 rounded-lg bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed flex items-center justify-center gap-1.5";
+                        document.getElementById('btn-use-power-card-text').textContent = "Kullanıldı";
+                        statusBadge.textContent = "Kullanıldı";
+                        statusBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400";
+                    } else {
+                        useBtn.disabled = false;
+                        useBtn.className = "w-full py-2.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5";
+                        document.getElementById('btn-use-power-card-text').textContent = "Kartı Aktif Et";
+                        statusBadge.textContent = "Kullanılabilir";
+                        statusBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300";
+                    }
+                } else {
+                    cardBox.classList.add('hidden');
+                }
+
+                // Sabotaj Bildirim Bandı
+                const sabotageBanner = document.getElementById('active-sabotage-banner');
+                if (currentRoomData.sabotageNotice) {
+                    sabotageBanner.classList.remove('hidden');
+                    document.getElementById('active-sabotage-text').textContent = currentRoomData.sabotageNotice;
+                } else {
+                    sabotageBanner.classList.add('hidden');
                 }
 
                 const asker = currentRoomData.players[currentRoomData.currentAskerId];
@@ -864,6 +979,13 @@
                     if (isMyTurnToAnswer) {
                         document.getElementById('my-answer-form').classList.remove('hidden');
                         document.getElementById('waiting-answer-info').classList.add('hidden');
+                        const fwBox = document.getElementById('forced-word-warning');
+                        if (currentRoomData.activeForcedWord) {
+                            fwBox.classList.remove('hidden');
+                            document.getElementById('forced-word-target').textContent = `"${currentRoomData.activeForcedWord}"`;
+                        } else {
+                            fwBox.classList.add('hidden');
+                        }
                     } else {
                         document.getElementById('my-answer-form').classList.add('hidden');
                         document.getElementById('waiting-answer-info').classList.remove('hidden');
@@ -871,7 +993,6 @@
                     }
                 }
 
-                // Oylama Butonu Durumu (En az 1 soru-cevap tamamlanınca aktif olur)
                 const history = currentRoomData.qaHistory || [];
                 const voteBtn = document.getElementById('btn-start-voting');
                 if (history.length >= 1) {
@@ -894,7 +1015,7 @@
                             </div>
                             <div class="flex items-start gap-2 pl-2 border-l-2 border-emerald-500/40">
                                 <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold shrink-0">CEVAP</span>
-                                <p class="text-xs text-slate-300"><b class="text-white">${escapeHtml(item.targetName)}</b>: "${escapeHtml(item.answer)}"</p>
+                                <p class="text-xs ${item.censored ? 'text-rose-400 italic' : 'text-slate-300'}"><b class="text-white not-italic">${escapeHtml(item.targetName)}</b>: "${escapeHtml(item.answer)}"</p>
                             </div>
                         </div>
                     `).join('');
@@ -989,6 +1110,16 @@
             }
         }
 
+        // Lobi: Çift veya Hayalet Oyuncuyu Çıkar (Sadece Kurucu)
+        window.kickPlayer = async function(targetUid) {
+            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
+            const targetName = currentRoomData.players?.[targetUid]?.name || 'Oyuncu';
+            await updateDoc(getRoomRef(currentRoomCode), {
+                [`players.${targetUid}`]: deleteField()
+            });
+            showToast(`${targetName} lobiden çıkarıldı.`, "info");
+        };
+
         // Lobi: Mekan Ekle / Sil
         window.addLocation = async function() {
             const input = document.getElementById('input-new-location');
@@ -1011,15 +1142,6 @@
             });
         };
 
-        // Lobiden Hayalet/Çift Oyuncu Çıkar (Sadece Kurucu)
-        window.kickPlayer = async function(targetUid) {
-            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
-            await updateDoc(getRoomRef(currentRoomCode), {
-                [`players.${targetUid}`]: deleteField()
-            });
-            showToast("Oyuncu lobiden çıkarıldı.", "info");
-        };
-
         // Oyunu Başlat
         window.startGame = async function() {
             const playersArr = Object.values(currentRoomData.players || {});
@@ -1033,6 +1155,18 @@
             const firstAsker = shuffledIds[0];
             const firstTarget = shuffledIds[1 % shuffledIds.length];
 
+            // Her oyuncuya 1 adet tek kullanımlık özel güç kartı dağıt
+            const powerCards = {};
+            const citizenCards = ['forced_word', 'mirror'];
+            playersArr.forEach(p => {
+                if (p.id === randomSpy.id) {
+                    powerCards[p.id] = { type: 'smoke_bomb', used: false };
+                } else {
+                    const randType = citizenCards[Math.floor(Math.random() * citizenCards.length)];
+                    powerCards[p.id] = { type: randType, used: false };
+                }
+            });
+
             await updateDoc(getRoomRef(currentRoomCode), {
                 status: 'playing',
                 selectedLocation: randomLocation,
@@ -1043,6 +1177,9 @@
                 currentTargetId: firstTarget,
                 currentQuestion: null,
                 qaHistory: [],
+                powerCards: powerCards,
+                activeForcedWord: null,
+                sabotageNotice: null,
                 votes: {},
                 winner: null,
                 winReason: ''
@@ -1087,6 +1224,14 @@
             const aText = document.getElementById('input-answer-text').value.trim();
             if (!aText) return showToast("Lütfen cevabını yaz.", "error");
 
+            // Zorunlu kelime sabote kontrolü
+            if (currentRoomData.activeForcedWord) {
+                const requiredWord = currentRoomData.activeForcedWord.toLocaleLowerCase('tr-TR');
+                if (!aText.toLocaleLowerCase('tr-TR').includes(requiredWord)) {
+                    return showToast(`Sabotaj kuralı: Cevabında "${currentRoomData.activeForcedWord}" kelimesini kullanmalısın!`, "error");
+                }
+            }
+
             isSubmitting = true;
             try {
                 const askerId = currentRoomData.currentAskerId;
@@ -1116,6 +1261,8 @@
                 await updateDoc(getRoomRef(currentRoomCode), {
                     qaHistory: [...(currentRoomData.qaHistory || []), newEntry],
                     currentQuestion: null,
+                    activeForcedWord: null,
+                    sabotageNotice: null,
                     turnIndex: nextIndex,
                     currentAskerId: nextAsker,
                     currentTargetId: nextTarget
@@ -1126,6 +1273,83 @@
             } finally {
                 isSubmitting = false;
             }
+        };
+
+        // Sabotaj / Özel Güç Kartı Kullanımı
+        window.usePowerCard = async function() {
+            const myCard = currentRoomData?.powerCards?.[currentUser.uid];
+            if (!myCard || myCard.used) return;
+
+            if (myCard.type === 'forced_word') {
+                if (!currentRoomData.currentQuestion) {
+                    return showToast("Bu kartı sadece ortada cevap bekleyen bir soru varken kullanabilirsin!", "error");
+                }
+                if (currentRoomData.currentTargetId === currentUser.uid) {
+                    return showToast("Kendi kendine tuzak kuramazsın, başka birine soru sorulmasını bekle!", "error");
+                }
+                const randomWord = TRAP_WORDS[Math.floor(Math.random() * TRAP_WORDS.length)];
+                const targetName = currentRoomData.players[currentRoomData.currentTargetId]?.name || 'Oyuncu';
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    [`powerCards.${currentUser.uid}.used`]: true,
+                    activeForcedWord: randomWord,
+                    sabotageNotice: `Bir oyuncu Zorunlu Kelime Tuzağı kullandı! ${targetName}, cevabında gizli bir kelimeyi geçirmek zorunda.`
+                });
+                toggleRoleVisibility();
+                showToast(`Tuzak kuruldu! Zorunlu kelime: "${randomWord}"`, "success");
+            }
+
+            else if (myCard.type === 'mirror') {
+                if (!currentRoomData.currentQuestion || currentRoomData.currentTargetId !== currentUser.uid) {
+                    return showToast("Ayna kartını sadece soru sana sorulduğunda kullanabilirsin!", "error");
+                }
+                const others = Object.values(currentRoomData.players || {}).filter(p => p.id !== currentUser.uid);
+                if (others.length === 0) return;
+                const container = document.getElementById('mirror-target-options');
+                container.innerHTML = others.map(p => `
+                    <button onclick="confirmMirrorTarget('${p.id}')" class="w-full p-3 rounded-xl bg-slate-900 hover:bg-indigo-950/60 border border-slate-700 hover:border-indigo-500 text-left text-xs font-bold text-white transition">
+                        ${escapeHtml(p.name)}
+                    </button>
+                `).join('');
+                document.getElementById('modal-mirror-target').classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            else if (myCard.type === 'smoke_bomb') {
+                const history = [...(currentRoomData.qaHistory || [])];
+                if (history.length === 0) {
+                    return showToast("Sis Bombası için önce en az 1 cevabın verilmiş olması gerekir!", "error");
+                }
+                const lastIdx = history.length - 1;
+                history[lastIdx] = {
+                    ...history[lastIdx],
+                    answer: "[⚡ SİS BOMBASI İLE SANSÜRLENDİ]",
+                    censored: true
+                };
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    [`powerCards.${currentUser.uid}.used`]: true,
+                    qaHistory: history,
+                    sabotageNotice: "⚠️ DİKKAT: Casus Sis Bombası kullandı! Son verilen cevap silindi ve ortam karıştı!"
+                });
+                toggleRoleVisibility();
+                showToast("Sis Bombası patlatıldı! Son cevap gizlendi.", "success");
+            }
+        };
+
+        window.closeMirrorModal = function() {
+            document.getElementById('modal-mirror-target').classList.add('hidden');
+        };
+
+        window.confirmMirrorTarget = async function(newTargetId) {
+            closeMirrorModal();
+            const myName = currentRoomData.players[currentUser.uid]?.name || 'Oyuncu';
+            const newTargetName = currentRoomData.players[newTargetId]?.name || 'Oyuncu';
+            await updateDoc(getRoomRef(currentRoomCode), {
+                [`powerCards.${currentUser.uid}.used`]: true,
+                currentTargetId: newTargetId,
+                sabotageNotice: `🪞 ${myName} Ayna kartını kullandı ve soruyu ${newTargetName} kişisine yönlendirdi!`
+            });
+            toggleRoleVisibility();
+            showToast(`Soru ${newTargetName} kişisine aktarıldı!`, "success");
         };
 
         // Oylamaya Geçiş Onay Modalı ve Başlatma
@@ -1246,6 +1470,9 @@
                 spyId: null,
                 currentQuestion: null,
                 qaHistory: [],
+                powerCards: {},
+                activeForcedWord: null,
+                sabotageNotice: null,
                 votes: {},
                 winner: null,
                 winReason: ''
