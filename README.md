@@ -1,6 +1,17 @@
 # 🕵️ Casus Kim? | Özel Grup Oyunu
 
-> **Sürüm 2.0.1** — Ana ekran ve lobi kullanıcı deneyimi yenilendi.
+> **Sürüm 2.0.2** — Oyun ekranı, aktif tur ve soru-cevap deneyimi yenilendi.
+
+## 2.0.2 Yenilikleri
+* Oyun ekranına operasyon başlığı, aktif soru numarası ve oyuncu şeridi eklendi.
+* Oyuncu listesinde mevcut kullanıcı görsel olarak ayırt edilir.
+* Tamamlanan soru-cevap sayısı oyun HUD alanında gösterilir.
+* Gizli kimlik ve sabotaj kartı alanı daha belirgin, tematik bir tasarıma kavuştu.
+* Aktif hamle kartı, soru/cevap alanları ve gönderme butonları mobil kullanım için iyileştirildi.
+* Soru-cevap geçmişi daha okunaklı kartlara dönüştürüldü.
+* Mevcut oyun akışı, Firebase alanları ve işlevsel element kimlikleri korundu.
+
+## 2.0.1 Yenilikleri
 
 ## 2.0.1 Yenilikleri
 * Yeni karşılama alanı, daha net oyun açıklaması ve belirgin başlangıç akışı.
