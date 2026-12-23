@@ -462,7 +462,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, getDocs, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
         // 1. VARSAYILAN MEKAN LİSTESİ (Grubunuza Özel)
@@ -730,6 +730,22 @@
             });
         }
 
+        // Telefon ekranı kilitlenip açıldığında veya WhatsApp'tan dönüldüğünde canlı bağlantıyı tazele
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && currentRoomCode && db) {
+                try {
+                    const snap = await getDoc(getRoomRef(currentRoomCode));
+                    if (snap.exists()) {
+                        currentRoomData = snap.data();
+                        renderRoomState();
+                    }
+                    listenToRoom(currentRoomCode);
+                } catch (e) {
+                    console.warn("Senkronizasyon yenileme uyarısı:", e);
+                }
+            }
+        });
+
         // Odadan Ayrıl
         window.leaveRoom = function() {
             if (unsubscribeRoom) unsubscribeRoom();
@@ -776,7 +792,10 @@
                             </div>
                             <span class="text-sm font-medium text-white">${escapeHtml(p.name)}</span>
                         </div>
-                        ${p.id === currentRoomData.hostId ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">Kurucu</span>' : ''}
+                        <div class="flex items-center gap-1.5">
+                            ${p.id === currentRoomData.hostId ? '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">Kurucu</span>' : ''}
+                            ${isHost && p.id !== currentUser.uid ? `<button onclick="kickPlayer('${p.id}')" title="Oyuncuyu Çıkar" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/50 transition"><i data-lucide="user-x" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
                     </div>
                 `).join('');
 
@@ -990,6 +1009,15 @@
             await updateDoc(getRoomRef(currentRoomCode), {
                 locations: currentLocs
             });
+        };
+
+        // Lobiden Hayalet/Çift Oyuncu Çıkar (Sadece Kurucu)
+        window.kickPlayer = async function(targetUid) {
+            if (!currentRoomData || currentRoomData.hostId !== currentUser.uid) return;
+            await updateDoc(getRoomRef(currentRoomCode), {
+                [`players.${targetUid}`]: deleteField()
+            });
+            showToast("Oyuncu lobiden çıkarıldı.", "info");
         };
 
         // Oyunu Başlat
