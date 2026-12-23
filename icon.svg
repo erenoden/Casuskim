@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#1e293b" stroke-width="8"/>
+  <path d="M140 205 C140 135, 372 135, 372 205 L350 220 L162 220 Z" fill="url(#emeraldGrad)"/>
+  <ellipse cx="256" cy="222" rx="165" ry="26" fill="#0f766e"/>
+  <ellipse cx="256" cy="218" rx="165" ry="24" fill="#14b8a6"/>
+  <path d="M135 270 Q256 245 377 270 L365 325 Q295 340 256 300 Q217 340 147 325 Z" fill="#1e293b" stroke="#334155" stroke-width="6"/>
+  <ellipse cx="195" cy="292" rx="24" ry="12" fill="url(#roseGrad)"/>
+  <ellipse cx="317" cy="292" rx="24" ry="12" fill="url(#roseGrad)"/>
+  <text x="256" y="425" font-family="Arial, sans-serif" font-weight="800" font-size="76" fill="#f8fafc" text-anchor="middle" letter-spacing="4">CASUS?</text>
+</svg>
